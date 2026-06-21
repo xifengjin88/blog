@@ -1,0 +1,15 @@
+---
+title: "Getting Started with Go Error Handling"
+description: "Notes on idiomatic error wrapping"
+author: "Your Name"
+date: "2026-06-21"
+categories: [go, programming]
+---
+
+Your post content starts here. Plain markdown, with code blocks:
+
+```go
+if err != nil {
+    return fmt.Errorf("reading config: %w", err)
+}
+```
