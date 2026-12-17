@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.38">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Xifeng Jin">
+<meta name="dcterms.date" content="2026-03-29">
+<meta name="description" content="What 12 Factor Agents and the Research-Plan-Implement reversal taught me about building with AI coding agents.">
+
+<title>From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents – Xifeng’s Engineering Notes</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-8cc2397b8f3606e7f1b04d7b5ae2ec44.css" rel="stylesheet" class="quarto-color-scheme" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-dark-40556ca05466d86c2e3ff79da26d7f55.css" rel="stylesheet" class="quarto-color-scheme quarto-color-alternate" id="quarto-text-highlighting-styles">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-8cc2397b8f3606e7f1b04d7b5ae2ec44.css" rel="stylesheet" class="quarto-color-scheme-extra" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-675f68be027fae653f8e9302813079d1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
+<link href="../../site_libs/bootstrap/bootstrap-dark-4764ca2cd7149af43075549702d22c24.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
+<link href="../../site_libs/bootstrap/bootstrap-675f68be027fae653f8e9302813079d1.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-fixed fullcontent quarto-light"><script id="quarto-html-before-body" type="application/javascript">
+    const toggleBodyColorMode = (bsSheetEl) => {
+      const mode = bsSheetEl.getAttribute("data-mode");
+      const bodyEl = window.document.querySelector("body");
+      if (mode === "dark") {
+        bodyEl.classList.add("quarto-dark");
+        bodyEl.classList.remove("quarto-light");
+      } else {
+        bodyEl.classList.add("quarto-light");
+        bodyEl.classList.remove("quarto-dark");
+      }
+    }
+    const toggleBodyColorPrimary = () => {
+      const bsSheetEl = window.document.querySelector("link#quarto-bootstrap:not([rel=disabled-stylesheet])");
+      if (bsSheetEl) {
+        toggleBodyColorMode(bsSheetEl);
+      }
+    }
+    const setColorSchemeToggle = (alternate) => {
+      const toggles = window.document.querySelectorAll('.quarto-color-scheme-toggle');
+      for (let i=0; i < toggles.length; i++) {
+        const toggle = toggles[i];
+        if (toggle) {
+          if (alternate) {
+            toggle.classList.add("alternate");
+          } else {
+            toggle.classList.remove("alternate");
+          }
+        }
+      }
+    };
+    const toggleColorMode = (alternate) => {
+      // Switch the stylesheets
+      const primaryStylesheets = window.document.querySelectorAll('link.quarto-color-scheme:not(.quarto-color-alternate)');
+      const alternateStylesheets = window.document.querySelectorAll('link.quarto-color-scheme.quarto-color-alternate');
+      manageTransitions('#quarto-margin-sidebar .nav-link', false);
+      if (alternate) {
+        // note: dark is layered on light, we don't disable primary!
+        enableStylesheet(alternateStylesheets);
+        for (const sheetNode of alternateStylesheets) {
+          if (sheetNode.id === "quarto-bootstrap") {
+            toggleBodyColorMode(sheetNode);
+          }
+        }
+      } else {
+        disableStylesheet(alternateStylesheets);
+        enableStylesheet(primaryStylesheets)
+        toggleBodyColorPrimary();
+      }
+      manageTransitions('#quarto-margin-sidebar .nav-link', true);
+      // Switch the toggles
+      setColorSchemeToggle(alternate)
+      // Hack to workaround the fact that safari doesn't
+      // properly recolor the scrollbar when toggling (#1455)
+      if (navigator.userAgent.indexOf('Safari') > 0 && navigator.userAgent.indexOf('Chrome') == -1) {
+        manageTransitions("body", false);
+        window.scrollTo(0, 1);
+        setTimeout(() => {
+          window.scrollTo(0, 0);
+          manageTransitions("body", true);
+        }, 40);
+      }
+    }
+    const disableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        stylesheet.rel = 'disabled-stylesheet';
+      }
+    }
+    const enableStylesheet = (stylesheets) => {
+      for (let i=0; i < stylesheets.length; i++) {
+        const stylesheet = stylesheets[i];
+        if(stylesheet.rel !== 'stylesheet') { // for Chrome, which will still FOUC without this check
+          stylesheet.rel = 'stylesheet';
+        }
+      }
+    }
+    const manageTransitions = (selector, allowTransitions) => {
+      const els = window.document.querySelectorAll(selector);
+      for (let i=0; i < els.length; i++) {
+        const el = els[i];
+        if (allowTransitions) {
+          el.classList.remove('notransition');
+        } else {
+          el.classList.add('notransition');
+        }
+      }
+    }
+    const isFileUrl = () => {
+      return window.location.protocol === 'file:';
+    }
+    const hasAlternateSentinel = () => {
+      let styleSentinel = getColorSchemeSentinel();
+      if (styleSentinel !== null) {
+        return styleSentinel === "alternate";
+      } else {
+        return false;
+      }
+    }
+    const setStyleSentinel = (alternate) => {
+      const value = alternate ? "alternate" : "default";
+      if (!isFileUrl()) {
+        window.localStorage.setItem("quarto-color-scheme", value);
+      } else {
+        localAlternateSentinel = value;
+      }
+    }
+    const getColorSchemeSentinel = () => {
+      if (!isFileUrl()) {
+        const storageValue = window.localStorage.getItem("quarto-color-scheme");
+        return storageValue != null ? storageValue : localAlternateSentinel;
+      } else {
+        return localAlternateSentinel;
+      }
+    }
+    const toggleGiscusIfUsed = (isAlternate, darkModeDefault) => {
+      const baseTheme = document.querySelector('#giscus-base-theme')?.value ?? 'light';
+      const alternateTheme = document.querySelector('#giscus-alt-theme')?.value ?? 'dark';
+      let newTheme = '';
+      if(authorPrefersDark) {
+        newTheme = isAlternate ? baseTheme : alternateTheme;
+      } else {
+        newTheme = isAlternate ? alternateTheme : baseTheme;
+      }
+      const changeGiscusTheme = () => {
+        // From: https://github.com/giscus/giscus/issues/336
+        const sendMessage = (message) => {
+          const iframe = document.querySelector('iframe.giscus-frame');
+          if (!iframe) return;
+          iframe.contentWindow.postMessage({ giscus: message }, 'https://giscus.app');
+        }
+        sendMessage({
+          setConfig: {
+            theme: newTheme
+          }
+        });
+      }
+      const isGiscussLoaded = window.document.querySelector('iframe.giscus-frame') !== null;
+      if (isGiscussLoaded) {
+        changeGiscusTheme();
+      }
+    };
+    const authorPrefersDark = false;
+    const queryPrefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+    const darkModeDefault = queryPrefersDark.matches;
+      document.querySelector('link#quarto-text-highlighting-styles.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+      document.querySelector('link#quarto-bootstrap.quarto-color-scheme-extra').rel = 'disabled-stylesheet';
+    let localAlternateSentinel = darkModeDefault ? 'alternate' : 'default';
+    // Dark / light mode switch
+    window.quartoToggleColorScheme = () => {
+      // Read the current dark / light value
+      let toAlternate = !hasAlternateSentinel();
+      toggleColorMode(toAlternate);
+      setStyleSentinel(toAlternate);
+      toggleGiscusIfUsed(toAlternate, darkModeDefault);
+      window.dispatchEvent(new Event('resize'));
+    };
+    queryPrefersDark.addEventListener("change", e => {
+      if(window.localStorage.getItem("quarto-color-scheme") !== null)
+        return;
+      const alternate = e.matches
+      toggleColorMode(alternate);
+      localAlternateSentinel = e.matches ? 'alternate' : 'default'; // this is used alongside local storage!
+      toggleGiscusIfUsed(alternate, darkModeDefault);
+    });
+    // Switch to dark mode if need be
+    if (hasAlternateSentinel()) {
+      toggleColorMode(true);
+    } else {
+      toggleColorMode(false);
+    }
+  </script>
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Xifeng’s Engineering Notes</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link" href="../../index.html"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../about.html"> 
+<span class="menu-text">About</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="../../index.xml"> <i class="bi bi-rss" role="img">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+  <a href="" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode"><i class="bi"></i></a>
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents</h1>
+  <div class="quarto-categories">
+    <div class="quarto-category">ai-agents</div>
+    <div class="quarto-category">context-engineering</div>
+  </div>
+  </div>
+
+<div>
+  <div class="description">
+    What 12 Factor Agents and the Research-Plan-Implement reversal taught me about building with AI coding agents.
+  </div>
+</div>
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Xifeng Jin </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Published</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">March 29, 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p>I’ve been building AI agents for about six months now (which feels like a lifetime in the AI world) and I’ve always been interested in finding the “right way” to build them. Recently, I came across a talk called <em><a href="https://youtu.be/YwZR6tc7qYg">“Everything We Got Wrong About Research-Plan-Implement”</a></em> by Dexter Horthy, co-founder of <a href="https://www.humanlayer.dev/">HumanLayer</a> (YC F24), who coined the term “context engineering” and has spent years building and advising on agentic systems. It sent me down a rabbit hole. I discovered the concept of 12 Factor Agents, got a deeper understanding of context engineering (I’d already had some exposure from <a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Anthropic’s post on the topic</a>, but this was a great supplement), and picked up hard-won lessons from someone who’s spent years building agentic systems.</p>
+<section id="the-12-factor-agents" class="level2">
+<h2 class="anchored" data-anchor-id="the-12-factor-agents">The 12 Factor Agents</h2>
+<p>The rabbit hole started with <strong>12 Factor Agents</strong>, a set of principles Dex published in April 2025 for building reliable LLM-powered applications. Inspired by the classic <a href="https://12factor.net/">12 Factor App</a> methodology, it challenges a lot of the conventional wisdom about how AI agents should work.</p>
+<p>The first thing that struck me was Dex’s core argument: most good AI agents in production aren’t the “give it a goal and let it rip” systems that many popular frameworks promote. They’re mostly <strong>deterministic software, with LLM steps at key decision points.</strong> That immediately challenged how I’d been thinking about building agents.</p>
+<section id="the-building-block" class="level3">
+<h3 class="anchored" data-anchor-id="the-building-block">The Building Block</h3>
+<p>In Dex’s words:</p>
+<blockquote class="blockquote">
+<p><em>Agents, at least the good ones, don’t follow the ‘here’s your prompt, here’s a bag of tools, loop until you hit the goal’ pattern. Rather, they are comprised of mostly just software.</em></p>
+</blockquote>
+<p>The LLM’s real job is surprisingly narrow: <strong>translate natural language into structured actions.</strong></p>
+<p>Think about a customer support agent. A user writes in saying <em>“I need to cancel my subscription and get a refund for last month.”</em> The LLM’s job isn’t to go rogue and start calling APIs. It’s to break that message down into structured intents like <code>cancel_subscription</code> and <code>issue_refund</code>, complete with the right parameters. From there, your regular deterministic code takes over: validates the request, checks eligibility, calls the billing API, sends a confirmation email.</p>
+<p>This is Factor 1 of 12 Factor Agents: <strong>Natural Language to Tool Calls.</strong> The LLM isn’t the <em>executor</em>. It’s the <em>translator.</em> Your code stays in control.</p>
+</section>
+<section id="own-everything" class="level3">
+<h3 class="anchored" data-anchor-id="own-everything">Own Everything</h3>
+<p>If Factor 1 is the building block, the next group of principles is about <strong>who’s in charge.</strong> And the answer, according to Dex, is emphatically: <strong>you are</strong>.</p>
+<p><strong>Factor 2: Own Your Prompts.</strong> Many frameworks offer a nice abstraction where you pass in a <code>role</code>, a <code>goal</code>, some <code>tools</code>, and the framework handles the rest. It’s great for getting started, but it’s a black box. When things go wrong (and they will), you can’t see or control the actual tokens hitting the model. Dex’s advice: treat your prompts as first-class code. Write them yourself, version them, test them. You want the flexibility to try everything.</p>
+<p><strong>Factor 3: Own Your Context Window.</strong> This is where Dex coined the term “context engineering”, and it’s arguably the most important factor in the whole list. The core idea is simple but powerful: an LLM is a stateless function. Every time you call it, you’re essentially saying <em>“here’s everything that’s happened so far, what’s the next step?”</em> The quality of that input determines the quality of the output.</p>
+<p>Most frameworks manage the context window for you using the standard message format: a list of <code>system</code>, <code>user</code>, <code>assistant</code>, and <code>tool</code> messages. That works, but Dex argues you can do better by building your own context format optimized for your use case. Think about what information is actually useful for the next decision, strip out what isn’t, and structure what remains for maximum clarity. Less noise, better decisions.</p>
+<p><strong>Factor 8: Own Your Control Flow.</strong> This one ties it all together. Instead of letting the LLM decide when to loop, when to stop, and when to ask for help, you write that logic yourself. Going back to our customer support example: when the LLM outputs <code>cancel_subscription</code>, your code might execute that immediately. But when it outputs <code>issue_refund</code>, your code might pause and route that to a human for approval first, because refunds are high-stakes. The LLM doesn’t need to know about that distinction. That’s <em>your</em> business logic.</p>
+<p>The common thread across all three: <strong>don’t hand the keys over.</strong> Use the LLM for what it’s good at (understanding language, making decisions), but keep the surrounding machinery under your control.</p>
+</section>
+<section id="how-to-actually-build-it" class="level3">
+<h3 class="anchored" data-anchor-id="how-to-actually-build-it">How to Actually Build It</h3>
+<p>The principles above tell you <em>who’s in charge</em>. The next set of factors tell you <em>how to structure the thing.</em></p>
+<p><strong>Factor 4: Tools Are Just Structured Outputs.</strong> This one is a subtle but important mental shift. When we say the LLM “calls a tool,” it’s not actually executing anything. It’s just outputting JSON that describes what it <em>wants</em> to happen. A <code>CreateIssue</code> tool call is really just a structured object with a title, description, and assignee. What you do with that object is entirely up to your code. Maybe you execute it immediately. Maybe you log it for review. Maybe you route it to a human for approval. The point is: “tool call” is just a fancy way of saying “structured output.”</p>
+<p><strong>Factor 5: Unify Execution State and Business State.</strong> In traditional software, we often separate where the workflow <em>is</em> (execution state: current step, retry count, waiting status) from what the workflow <em>knows</em> (business state: what’s happened so far). Dex argues that for agents, you should merge these wherever possible. Your context window, the list of events, decisions, and results, <em>is</em> your state. This gives you one source of truth, makes debugging trivial (the entire history is right there), and makes it easy to pause and resume from any point.</p>
+<p><strong>Factor 10: Small, Focused Agents.</strong> This is arguably the most important practical factor. The bigger and more complex a task is, the more steps it takes, which means a longer context window. And as context grows, LLMs lose focus. Dex’s recommendation: keep agents to 3-10 steps, maybe 20 max. Instead of one mega-agent that does everything, build small agents that each do one thing well, orchestrated by deterministic code. This is the factor that Dex himself would later violate, and pay the price for, which we’ll get to in Part 2.</p>
+<p><strong>Factor 12: Make Your Agent a Stateless Reducer.</strong> This one ties the whole philosophy together in a neat bow. Think of your agent as a pure function: context in, next action out. It doesn’t hold state between calls. Every time you invoke it, you give it the full context and it tells you what to do next. If you’ve ever worked with Redux or functional programming concepts like <code>reduce</code>/<code>fold</code>, this will feel familiar. It’s what makes agents predictable, testable, and debuggable.</p>
+</section>
+<section id="the-human-in-the-loop" class="level3">
+<h3 class="anchored" data-anchor-id="the-human-in-the-loop">The Human in the Loop</h3>
+<p><strong>Factor 7: Contact Humans with Tool Calls.</strong> This one is easy to overlook but it sets up one of the most important themes of the entire story. The idea is simple: if an agent can call a tool like <code>fetch_weather</code> or <code>create_issue</code>, it can also call something like <code>request_human_input</code>. Asking a human becomes just another structured output, complete with a question, context, urgency level, and response format.</p>
+<p>Why does this matter? Because it means the agent doesn’t have to figure everything out on its own. It can pause, ask a question, wait for a response, and then continue. The human stays in the decision-making loop without having to babysit the agent.</p>
+<p>This idea, that humans should remain a deliberate part of the process and not an afterthought, becomes central to everything that follows. When Dex later talks about “don’t outsource the thinking,” this is the mechanical foundation for it.</p>
+<p>These principles were published in April 2025. A few months later, Dex and the HumanLayer team would put them to the test with a methodology called Research-Plan-Implement, and discover the hard way which ones they’d failed to follow.</p>
+<hr>
+</section>
+</section>
+<section id="then-i-watched-this-talk" class="level2">
+<h2 class="anchored" data-anchor-id="then-i-watched-this-talk">Then I Watched This Talk…</h2>
+<p>Everything above reads like a clean, sensible playbook. And it is. But here’s where the story gets interesting, and honest.</p>
+<p>In August 2025, Claude Code landed, and it was <em>good.</em> Good enough that Dex and his team at HumanLayer got excited and built a methodology around it called <strong>Research-Plan-Implement (RPI)</strong>. It went viral. Thousands of engineers grabbed the open-source prompts, it hit the top of Hacker News, and teams from small startups to Fortune 500s started adopting it.</p>
+<p>There was just one problem: they’d broken their own rules.</p>
+<section id="what-was-rpi" class="level3">
+<h3 class="anchored" data-anchor-id="what-was-rpi">What Was RPI?</h3>
+<p>The idea behind Research-Plan-Implement was a three-step workflow for getting AI coding agents to solve hard problems in complex codebases:</p>
+<ol type="1">
+<li><strong>Research</strong> — Send sub-agents through deep vertical slices of your codebase to build compressed, objective context about how things work today.</li>
+<li><strong>Plan</strong> — Feed that research into a planning session where the agent creates a detailed plan of the code changes to make.</li>
+<li><strong>Implement</strong> — Hand the plan to a fresh context window and let the agent execute it.</li>
+</ol>
+<p>On paper, it followed the 12 Factor principles. In practice? Not so much. Dex gets on stage and admits: “We thought we had this AI thing figured out. I am humble enough to admit when I was wrong.”</p>
+<p>Three things broke.</p>
+</section>
+<section id="failure-1-polluted-research" class="level3">
+<h3 class="anchored" data-anchor-id="failure-1-polluted-research">Failure #1: Polluted Research</h3>
+<p>A skilled engineer knew instinctively how to use the research step: write targeted questions that would cause the agent to explore all the relevant parts of the codebase, and keep the output purely factual. <em>“Tell me how endpoints work. Trace the logic flow for everything that touches splines. Find the workers that do reticulation.”</em></p>
+<p>But most people didn’t do that. They’d just say: <em>“Hey, research codebase. Here’s what I’m building.”</em> The problem? Good research is all facts. But when you tell the model what you’re building, you get opinions. The agent starts making architectural decisions during the research phase, before anyone’s had a chance to weigh in. The research doc, which was supposed to be an objective snapshot of how the code works today, gets contaminated with the agent’s ideas about how it <em>should</em> work tomorrow.</p>
+<p>The fix turned out to be straightforward: <strong>hide the ticket from the research context window.</strong> One context window generates the questions from the ticket. A completely fresh context window, with no knowledge of what you’re building, goes and does the research. This keeps the research purely objective.</p>
+</section>
+<section id="failure-2-the-instruction-budget" class="level3">
+<h3 class="anchored" data-anchor-id="failure-2-the-instruction-budget">Failure #2: The Instruction Budget</h3>
+<p>The planning step was a single giant prompt with 85 or more instructions. It was supposed to walk the agent through a multi-step process: present design options to the user, get feedback on the structure, ask questions, align on an outline, and <em>then</em> write the plan.</p>
+<p>When it worked, it was magic. The agent would ask thoughtful questions, the user would make decisions, and only then would the plan get written. But for about half the users (maybe more) the agent would just skip all of that and dump out a fully-formed plan without asking a single question.</p>
+<p>Why? Dex’s co-founder Kyle wrote a blog post citing research showing that frontier LLMs can only reliably follow about <strong>150 to 200 instructions</strong>. Beyond that, the model starts half-attending to everything and you’re rolling the dice. When you’ve got 85 instructions in the planning prompt, plus your CLAUDE.md, plus system prompts, plus tool definitions, plus MCP servers, you’ve blown past the budget. Some instructions get followed, some don’t. The ones that got skipped happened to be the most important ones: the parts that kept the human in the loop.</p>
+<p>This led to the embarrassing situation Dex describes where he’d be in workshops full of enterprise engineers saying <em>“guys, guys, guys, don’t forget to say the magic words.”</em> If you told the agent <em>“work back and forth with me starting with your open questions and outline before writing the plan,”</em> it would follow the process. If you didn’t, it would skip it. As Dex puts it: if you built a tool that requires hours of training to get good results from, go fix the tool.</p>
+</section>
+<section id="failure-3-dont-read-the-code" class="level3">
+<h3 class="anchored" data-anchor-id="failure-3-dont-read-the-code">Failure #3: “Don’t Read the Code”</h3>
+<p>This is the big one, the reversal that Dex says is a “very big conversation right now.”</p>
+<p>In August 2025, the advice was: don’t read the code, just review the plan. The plan is the source of truth. Trust the agent. Ship it.</p>
+<p>Six months later, Dex is on stage saying: <em>“Please. I’m begging you. Read the code.”</em></p>
+<p>The issue was simple: a thousand-line plan produces about a thousand lines of code, give or take 10%. But the code would diverge from the plan. Surprises would show up. So you’d review the plan, approve it, then the agent would build something different. Your colleague spent an hour reading the plan, and now they have to go read all the code anyway to find what changed. That’s not leverage. That’s double the work.</p>
+<p>Dex also addresses the counterargument head-on. Projects like Beads and OpenClaw have shipped hundreds of thousands of lines of AI-generated code with minimal human review. But those are open-source projects. They don’t charge money, and no one’s getting paged at 3 a.m. if they break. If you’re shipping production SaaS in a regulated industry, the stakes are different. As Dex says: “We have a profession to uphold. 2026 is supposed to be the year of no more slop.”</p>
+</section>
+<section id="the-fix-split-it-up" class="level3">
+<h3 class="anchored" data-anchor-id="the-fix-split-it-up">The Fix: Split It Up</h3>
+<p>So how did they fix all of this? By going back to their own 12 Factor principles, specifically small focused agents (Factor 10), own your control flow (Factor 8), and own your context window (Factor 3).</p>
+<p>Instead of three big steps, they split the workflow into seven focused stages:</p>
+<ol type="1">
+<li><strong>Generate questions</strong> from the ticket</li>
+<li><strong>Research</strong> the codebase (with the ticket hidden from context)</li>
+<li><strong>Design discussion</strong>, a ~200-line doc aligning on <em>where we’re going</em></li>
+<li><strong>Structure outline</strong>, <em>how we get there</em> in high-level phases</li>
+<li><strong>Write the plan</strong>, a tactical doc for the agent</li>
+<li><strong>Implement</strong> the plan</li>
+<li><strong>Pull request</strong></li>
+</ol>
+<p>The single 85-instruction mega-prompt became multiple prompts, each with fewer than 40 instructions. Instead of hoping the model follows the right steps, they use <strong>actual control flow</strong>: deterministic code that routes between stages. As Dex puts it: “don’t use prompts for control flow if you can use control flow for control flow.”</p>
+</section>
+<section id="the-leverage-shift" class="level3">
+<h3 class="anchored" data-anchor-id="the-leverage-shift">The Leverage Shift</h3>
+<p>The biggest practical change is <em>where you spend your review time.</em></p>
+<p>Under RPI, you were supposed to review a ~1000-line plan. Under the new approach, the key review points are:</p>
+<ul>
+<li><strong>The design discussion (~200 lines):</strong> This is where the agent brain-dumps everything it found, every pattern it thinks is relevant, every decision it wants to make, and every question it has. You can do “brain surgery on the agent” here, catching bad patterns, wrong assumptions, and poor architectural choices <em>before</em> any code is written.</li>
+<li><strong>The structure outline (~2 pages):</strong> Think of this like C header files. Just the signatures, types, and phase order. Enough to see what the agent is thinking and correct it if it’s wrong.</li>
+</ul>
+<p>Then you skip reviewing the plan and <strong>save the deep review for the actual code.</strong></p>
+<p>Dex uses a great analogy for this: the design discussion is your architecture review meeting, the structure outline is your sprint planning. You’re aligning on <em>what</em> to build and <em>how</em> before anyone writes a line of code. His co-founder is the code owner on most of HumanLayer’s code, and Dex sends him design discussions on purpose so that by the time code review happens, it’s just “yep, that’s what I wanted.”</p>
+</section>
+<section id="vertical-not-horizontal" class="level3">
+<h3 class="anchored" data-anchor-id="vertical-not-horizontal">Vertical, Not Horizontal</h3>
+<p>One more critical insight from the talk: <strong>vertical plans beat horizontal plans.</strong></p>
+<p>Models love to write horizontal plans: do all the database changes, then all the services, then all the API, then all the frontend. The problem is you’re 1,200 lines of code deep before anything is testable. If something is broken, good luck figuring out which layer caused it.</p>
+<p>Vertical plans work in end-to-end slices. Build a mock API endpoint, get it working in the frontend, wire up the services, do the database migration, put it all together. Each slice is a checkpoint where you can verify things work before moving on. Same amount of code, but with natural stopping points to catch problems early.</p>
+<p>Dex says this is how he built things before AI, and despite trying every prompting trick, they couldn’t get models to stop writing horizontal plans. The structure outline step is specifically designed to force vertical planning.</p>
+<hr>
+</section>
+</section>
+<section id="my-takeaways" class="level2">
+<h2 class="anchored" data-anchor-id="my-takeaways">My Takeaways</h2>
+<p>I agree with Dex’s perspective on how we should use AI agents for brownfield projects. These aren’t greenfield playgrounds. They’re complex, messy codebases where a wrong assumption can ripple through everything. That complexity demands more thoughtful planning, more deliberate research into the problem area, and sometimes, depending on the size and complexity of the codebase, someone with deep domain knowledge to double-check what the LLM found and make sure everything actually checks out.</p>
+<p>And even after all that research and planning (which, thanks to LLMs, takes significantly less time than it used to) you still need to <strong>verify the code.</strong> Does it make sense? Does it conform to your standards? Did it actually solve the issue? If you can’t answer yes to all three, you’re not done.</p>
+<p>That’s my takeaway from this exercise. I hope this serves as a useful resource for folks who don’t want to read through all the blog posts, research papers, and YouTube videos, though I highly recommend you do so. The links are below.</p>
+<hr>
+</section>
+<section id="resources" class="level2">
+<h2 class="anchored" data-anchor-id="resources">Resources</h2>
+<ul>
+<li><a href="https://youtu.be/YwZR6tc7qYg">Everything We Got Wrong About Research-Plan-Implement, Dexter Horthy</a> (March 24, 2026, Coding Agents Conference)</li>
+<li><a href="https://github.com/humanlayer/12-factor-agents">12 Factor Agents</a>, Dex Horthy (April 2025)</li>
+<li><a href="https://www.humanlayer.dev/blog/advanced-context-engineering">Advanced Context Engineering for Coding Agents</a>, The original RPI blog post (August 2025)</li>
+<li><a href="https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents">Skill Issue: Harness Engineering for Coding Agents</a>, Kyle, HumanLayer (March 2026)</li>
+<li><a href="https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents">Effective Context Engineering for AI Agents</a>, Anthropic</li>
+<li><a href="https://www.humanlayer.dev/">HumanLayer</a></li>
+<li><a href="https://12factor.net/">12 Factor App</a>, The original inspiration</li>
+</ul>
+<hr>
+<p><em>Originally published on <a href="https://xifeng.substack.com/p/from-12-factor-agents-to-no-more">Substack</a>. Written with the help of AI.</em></p>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    // Ensure there is a toggle, if there isn't float one in the top right
+    if (window.document.querySelector('.quarto-color-scheme-toggle') === null) {
+      const a = window.document.createElement('a');
+      a.classList.add('top-right');
+      a.classList.add('quarto-color-scheme-toggle');
+      a.href = "";
+      a.onclick = function() { try { window.quartoToggleColorScheme(); } catch {} return false; };
+      const i = window.document.createElement("i");
+      i.classList.add('bi');
+      a.appendChild(i);
+      window.document.body.appendChild(a);
+    }
+    setColorSchemeToggle(hasAlternateSentinel())
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/studeebuddy\.com");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+      &nbsp;
+    </div>   
+    <div class="nav-footer-center">
+<p>© 2026 Xifeng Jin · Built with <a href="https://quarto.org">Quarto</a></p>
+</div>
+    <div class="nav-footer-right">
+      &nbsp;
+    </div>
+  </div>
+</footer>
+
+
+
+
+</body></html>
