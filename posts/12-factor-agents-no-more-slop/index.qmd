@@ -1,0 +1,180 @@
+---
+title: "From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents"
+description: "What 12 Factor Agents and the Research-Plan-Implement reversal taught me about building with AI coding agents."
+author: "Xifeng Jin"
+date: "2026-03-29"
+categories: [ai-agents, context-engineering]
+---
+
+I’ve been building AI agents for about six months now (which feels like a lifetime in the AI world) and I’ve always been interested in finding the “right way” to build them. Recently, I came across a talk called *[“Everything We Got Wrong About Research-Plan-Implement”](https://youtu.be/YwZR6tc7qYg)* by Dexter Horthy, co-founder of [HumanLayer](https://www.humanlayer.dev/) (YC F24), who coined the term “context engineering” and has spent years building and advising on agentic systems. It sent me down a rabbit hole. I discovered the concept of 12 Factor Agents, got a deeper understanding of context engineering (I’d already had some exposure from [Anthropic’s post on the topic](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), but this was a great supplement), and picked up hard-won lessons from someone who’s spent years building agentic systems.
+
+## The 12 Factor Agents
+
+The rabbit hole started with **12 Factor Agents**, a set of principles Dex published in April 2025 for building reliable LLM-powered applications. Inspired by the classic [12 Factor App](https://12factor.net/) methodology, it challenges a lot of the conventional wisdom about how AI agents should work.
+
+The first thing that struck me was Dex’s core argument: most good AI agents in production aren’t the “give it a goal and let it rip” systems that many popular frameworks promote. They’re mostly **deterministic software, with LLM steps at key decision points.** That immediately challenged how I’d been thinking about building agents.
+
+### The Building Block
+
+In Dex’s words:
+
+> *Agents, at least the good ones, don’t follow the ‘here’s your prompt, here’s a bag of tools, loop until you hit the goal’ pattern. Rather, they are comprised of mostly just software.*
+
+The LLM’s real job is surprisingly narrow: **translate natural language into structured actions.**
+
+Think about a customer support agent. A user writes in saying *“I need to cancel my subscription and get a refund for last month.”* The LLM’s job isn’t to go rogue and start calling APIs. It’s to break that message down into structured intents like `cancel_subscription` and `issue_refund`, complete with the right parameters. From there, your regular deterministic code takes over: validates the request, checks eligibility, calls the billing API, sends a confirmation email.
+
+This is Factor 1 of 12 Factor Agents: **Natural Language to Tool Calls.** The LLM isn’t the *executor*. It’s the *translator.* Your code stays in control.
+
+### Own Everything
+
+If Factor 1 is the building block, the next group of principles is about **who’s in charge.** And the answer, according to Dex, is emphatically: **you are**.
+
+**Factor 2: Own Your Prompts.** Many frameworks offer a nice abstraction where you pass in a `role`, a `goal`, some `tools`, and the framework handles the rest. It’s great for getting started, but it’s a black box. When things go wrong (and they will), you can’t see or control the actual tokens hitting the model. Dex’s advice: treat your prompts as first-class code. Write them yourself, version them, test them. You want the flexibility to try everything.
+
+**Factor 3: Own Your Context Window.** This is where Dex coined the term “context engineering”, and it’s arguably the most important factor in the whole list. The core idea is simple but powerful: an LLM is a stateless function. Every time you call it, you’re essentially saying *“here’s everything that’s happened so far, what’s the next step?”* The quality of that input determines the quality of the output.
+
+Most frameworks manage the context window for you using the standard message format: a list of `system`, `user`, `assistant`, and `tool` messages. That works, but Dex argues you can do better by building your own context format optimized for your use case. Think about what information is actually useful for the next decision, strip out what isn’t, and structure what remains for maximum clarity. Less noise, better decisions.
+
+**Factor 8: Own Your Control Flow.** This one ties it all together. Instead of letting the LLM decide when to loop, when to stop, and when to ask for help, you write that logic yourself. Going back to our customer support example: when the LLM outputs `cancel_subscription`, your code might execute that immediately. But when it outputs `issue_refund`, your code might pause and route that to a human for approval first, because refunds are high-stakes. The LLM doesn’t need to know about that distinction. That’s *your* business logic.
+
+The common thread across all three: **don’t hand the keys over.** Use the LLM for what it’s good at (understanding language, making decisions), but keep the surrounding machinery under your control.
+
+### How to Actually Build It
+
+The principles above tell you *who’s in charge*. The next set of factors tell you *how to structure the thing.*
+
+**Factor 4: Tools Are Just Structured Outputs.** This one is a subtle but important mental shift. When we say the LLM “calls a tool,” it’s not actually executing anything. It’s just outputting JSON that describes what it *wants* to happen. A `CreateIssue` tool call is really just a structured object with a title, description, and assignee. What you do with that object is entirely up to your code. Maybe you execute it immediately. Maybe you log it for review. Maybe you route it to a human for approval. The point is: “tool call” is just a fancy way of saying “structured output.”
+
+**Factor 5: Unify Execution State and Business State.** In traditional software, we often separate where the workflow *is* (execution state: current step, retry count, waiting status) from what the workflow *knows* (business state: what’s happened so far). Dex argues that for agents, you should merge these wherever possible. Your context window, the list of events, decisions, and results, *is* your state. This gives you one source of truth, makes debugging trivial (the entire history is right there), and makes it easy to pause and resume from any point.
+
+**Factor 10: Small, Focused Agents.** This is arguably the most important practical factor. The bigger and more complex a task is, the more steps it takes, which means a longer context window. And as context grows, LLMs lose focus. Dex’s recommendation: keep agents to 3-10 steps, maybe 20 max. Instead of one mega-agent that does everything, build small agents that each do one thing well, orchestrated by deterministic code. This is the factor that Dex himself would later violate, and pay the price for, which we’ll get to in Part 2.
+
+**Factor 12: Make Your Agent a Stateless Reducer.** This one ties the whole philosophy together in a neat bow. Think of your agent as a pure function: context in, next action out. It doesn’t hold state between calls. Every time you invoke it, you give it the full context and it tells you what to do next. If you’ve ever worked with Redux or functional programming concepts like `reduce`/`fold`, this will feel familiar. It’s what makes agents predictable, testable, and debuggable.
+
+### The Human in the Loop
+
+**Factor 7: Contact Humans with Tool Calls.** This one is easy to overlook but it sets up one of the most important themes of the entire story. The idea is simple: if an agent can call a tool like `fetch_weather` or `create_issue`, it can also call something like `request_human_input`. Asking a human becomes just another structured output, complete with a question, context, urgency level, and response format.
+
+Why does this matter? Because it means the agent doesn’t have to figure everything out on its own. It can pause, ask a question, wait for a response, and then continue. The human stays in the decision-making loop without having to babysit the agent.
+
+This idea, that humans should remain a deliberate part of the process and not an afterthought, becomes central to everything that follows. When Dex later talks about “don’t outsource the thinking,” this is the mechanical foundation for it.
+
+These principles were published in April 2025. A few months later, Dex and the HumanLayer team would put them to the test with a methodology called Research-Plan-Implement, and discover the hard way which ones they’d failed to follow.
+
+---
+
+## Then I Watched This Talk...
+
+Everything above reads like a clean, sensible playbook. And it is. But here’s where the story gets interesting, and honest.
+
+In August 2025, Claude Code landed, and it was *good.* Good enough that Dex and his team at HumanLayer got excited and built a methodology around it called **Research-Plan-Implement (RPI)**. It went viral. Thousands of engineers grabbed the open-source prompts, it hit the top of Hacker News, and teams from small startups to Fortune 500s started adopting it.
+
+There was just one problem: they’d broken their own rules.
+
+### What Was RPI?
+
+The idea behind Research-Plan-Implement was a three-step workflow for getting AI coding agents to solve hard problems in complex codebases:
+
+1. **Research** — Send sub-agents through deep vertical slices of your codebase to build compressed, objective context about how things work today.
+2. **Plan** — Feed that research into a planning session where the agent creates a detailed plan of the code changes to make.
+3. **Implement** — Hand the plan to a fresh context window and let the agent execute it.
+
+On paper, it followed the 12 Factor principles. In practice? Not so much. Dex gets on stage and admits: “We thought we had this AI thing figured out. I am humble enough to admit when I was wrong.”
+
+Three things broke.
+
+### Failure #1: Polluted Research
+
+A skilled engineer knew instinctively how to use the research step: write targeted questions that would cause the agent to explore all the relevant parts of the codebase, and keep the output purely factual. *“Tell me how endpoints work. Trace the logic flow for everything that touches splines. Find the workers that do reticulation.”*
+
+But most people didn’t do that. They’d just say: *“Hey, research codebase. Here’s what I’m building.”* The problem? Good research is all facts. But when you tell the model what you’re building, you get opinions. The agent starts making architectural decisions during the research phase, before anyone’s had a chance to weigh in. The research doc, which was supposed to be an objective snapshot of how the code works today, gets contaminated with the agent’s ideas about how it *should* work tomorrow.
+
+The fix turned out to be straightforward: **hide the ticket from the research context window.** One context window generates the questions from the ticket. A completely fresh context window, with no knowledge of what you’re building, goes and does the research. This keeps the research purely objective.
+
+### Failure #2: The Instruction Budget
+
+The planning step was a single giant prompt with 85 or more instructions. It was supposed to walk the agent through a multi-step process: present design options to the user, get feedback on the structure, ask questions, align on an outline, and *then* write the plan.
+
+When it worked, it was magic. The agent would ask thoughtful questions, the user would make decisions, and only then would the plan get written. But for about half the users (maybe more) the agent would just skip all of that and dump out a fully-formed plan without asking a single question.
+
+Why? Dex’s co-founder Kyle wrote a blog post citing research showing that frontier LLMs can only reliably follow about **150 to 200 instructions**. Beyond that, the model starts half-attending to everything and you’re rolling the dice. When you’ve got 85 instructions in the planning prompt, plus your CLAUDE.md, plus system prompts, plus tool definitions, plus MCP servers, you’ve blown past the budget. Some instructions get followed, some don’t. The ones that got skipped happened to be the most important ones: the parts that kept the human in the loop.
+
+This led to the embarrassing situation Dex describes where he’d be in workshops full of enterprise engineers saying *“guys, guys, guys, don’t forget to say the magic words.”* If you told the agent *“work back and forth with me starting with your open questions and outline before writing the plan,”* it would follow the process. If you didn’t, it would skip it. As Dex puts it: if you built a tool that requires hours of training to get good results from, go fix the tool.
+
+### Failure #3: “Don’t Read the Code”
+
+This is the big one, the reversal that Dex says is a “very big conversation right now.”
+
+In August 2025, the advice was: don’t read the code, just review the plan. The plan is the source of truth. Trust the agent. Ship it.
+
+Six months later, Dex is on stage saying: *“Please. I’m begging you. Read the code.”*
+
+The issue was simple: a thousand-line plan produces about a thousand lines of code, give or take 10%. But the code would diverge from the plan. Surprises would show up. So you’d review the plan, approve it, then the agent would build something different. Your colleague spent an hour reading the plan, and now they have to go read all the code anyway to find what changed. That’s not leverage. That’s double the work.
+
+Dex also addresses the counterargument head-on. Projects like Beads and OpenClaw have shipped hundreds of thousands of lines of AI-generated code with minimal human review. But those are open-source projects. They don’t charge money, and no one’s getting paged at 3 a.m. if they break. If you’re shipping production SaaS in a regulated industry, the stakes are different. As Dex says: “We have a profession to uphold. 2026 is supposed to be the year of no more slop.”
+
+### The Fix: Split It Up
+
+So how did they fix all of this? By going back to their own 12 Factor principles, specifically small focused agents (Factor 10), own your control flow (Factor 8), and own your context window (Factor 3).
+
+Instead of three big steps, they split the workflow into seven focused stages:
+
+1. **Generate questions** from the ticket
+2. **Research** the codebase (with the ticket hidden from context)
+3. **Design discussion**, a ~200-line doc aligning on *where we’re going*
+4. **Structure outline**, *how we get there* in high-level phases
+5. **Write the plan**, a tactical doc for the agent
+6. **Implement** the plan
+7. **Pull request**
+
+The single 85-instruction mega-prompt became multiple prompts, each with fewer than 40 instructions. Instead of hoping the model follows the right steps, they use **actual control flow**: deterministic code that routes between stages. As Dex puts it: “don’t use prompts for control flow if you can use control flow for control flow.”
+
+### The Leverage Shift
+
+The biggest practical change is *where you spend your review time.*
+
+Under RPI, you were supposed to review a ~1000-line plan. Under the new approach, the key review points are:
+
+- **The design discussion (~200 lines):** This is where the agent brain-dumps everything it found, every pattern it thinks is relevant, every decision it wants to make, and every question it has. You can do “brain surgery on the agent” here, catching bad patterns, wrong assumptions, and poor architectural choices *before* any code is written.
+- **The structure outline (~2 pages):** Think of this like C header files. Just the signatures, types, and phase order. Enough to see what the agent is thinking and correct it if it’s wrong.
+
+Then you skip reviewing the plan and **save the deep review for the actual code.**
+
+Dex uses a great analogy for this: the design discussion is your architecture review meeting, the structure outline is your sprint planning. You’re aligning on *what* to build and *how* before anyone writes a line of code. His co-founder is the code owner on most of HumanLayer’s code, and Dex sends him design discussions on purpose so that by the time code review happens, it’s just “yep, that’s what I wanted.”
+
+### Vertical, Not Horizontal
+
+One more critical insight from the talk: **vertical plans beat horizontal plans.**
+
+Models love to write horizontal plans: do all the database changes, then all the services, then all the API, then all the frontend. The problem is you’re 1,200 lines of code deep before anything is testable. If something is broken, good luck figuring out which layer caused it.
+
+Vertical plans work in end-to-end slices. Build a mock API endpoint, get it working in the frontend, wire up the services, do the database migration, put it all together. Each slice is a checkpoint where you can verify things work before moving on. Same amount of code, but with natural stopping points to catch problems early.
+
+Dex says this is how he built things before AI, and despite trying every prompting trick, they couldn’t get models to stop writing horizontal plans. The structure outline step is specifically designed to force vertical planning.
+
+---
+
+## My Takeaways
+
+I agree with Dex’s perspective on how we should use AI agents for brownfield projects. These aren’t greenfield playgrounds. They’re complex, messy codebases where a wrong assumption can ripple through everything. That complexity demands more thoughtful planning, more deliberate research into the problem area, and sometimes, depending on the size and complexity of the codebase, someone with deep domain knowledge to double-check what the LLM found and make sure everything actually checks out.
+
+And even after all that research and planning (which, thanks to LLMs, takes significantly less time than it used to) you still need to **verify the code.** Does it make sense? Does it conform to your standards? Did it actually solve the issue? If you can’t answer yes to all three, you’re not done.
+
+That’s my takeaway from this exercise. I hope this serves as a useful resource for folks who don’t want to read through all the blog posts, research papers, and YouTube videos, though I highly recommend you do so. The links are below.
+
+---
+
+## Resources
+
+- [Everything We Got Wrong About Research-Plan-Implement, Dexter Horthy](https://youtu.be/YwZR6tc7qYg) (March 24, 2026, Coding Agents Conference)
+- [12 Factor Agents](https://github.com/humanlayer/12-factor-agents), Dex Horthy (April 2025)
+- [Advanced Context Engineering for Coding Agents](https://www.humanlayer.dev/blog/advanced-context-engineering), The original RPI blog post (August 2025)
+- [Skill Issue: Harness Engineering for Coding Agents](https://www.humanlayer.dev/blog/skill-issue-harness-engineering-for-coding-agents), Kyle, HumanLayer (March 2026)
+- [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Anthropic
+- [HumanLayer](https://www.humanlayer.dev/)
+- [12 Factor App](https://12factor.net/), The original inspiration
+
+---
+
+*Originally published on [Substack](https://xifeng.substack.com/p/from-12-factor-agents-to-no-more). Written with the help of AI.*
