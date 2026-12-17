@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
-    <loc>https://xifengjin88.github.io/about.html</loc>
-    <lastmod>2026-12-17T23:06:30.823Z</lastmod>
+    <loc>https://xifengjin88.github.io/index.html</loc>
+    <lastmod>2026-12-17T23:22:40.024Z</lastmod>
   </url>
   <url>
     <loc>https://xifengjin88.github.io/posts/beyond-text-bubbles/index.html</loc>
-    <lastmod>2026-12-17T23:06:30.834Z</lastmod>
+    <lastmod>2026-12-17T23:22:40.033Z</lastmod>
+  </url>
+  <url>
+    <loc>https://xifengjin88.github.io/about.html</loc>
+    <lastmod>2026-12-17T23:22:40.024Z</lastmod>
   </url>
   <url>
     <loc>https://xifengjin88.github.io/posts/12-factor-agents-no-more-slop/index.html</loc>
-    <lastmod>2026-12-17T23:06:30.824Z</lastmod>
-  </url>
-  <url>
-    <loc>https://xifengjin88.github.io/index.html</loc>
-    <lastmod>2026-12-17T23:06:30.824Z</lastmod>
+    <lastmod>2026-12-17T23:22:40.024Z</lastmod>
   </url>
 </urlset>

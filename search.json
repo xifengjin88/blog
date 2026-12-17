@@ -1,10 +1,10 @@
 [
   {
-    "objectID": "about.html",
-    "href": "about.html",
-    "title": "About",
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Xifeng’s Engineering Notes",
     "section": "",
-    "text": "I’m Xifeng Jin, a senior software engineer at Archera, where I build AI agents that actually ship — not demos.\nThis blog is my public notebook. I write up what I learn as I go:\n\nEngineering: patterns, tools and lessons from building production software.\nMachine learning: I’m a beginner here, so expect learning notes rather than expert takes — the concepts, the experiments, and the mistakes along the way.\n\nIf something here helps you, or you spot an error, reach out on LinkedIn."
+    "text": "Learning notes on software engineering and machine learning, from building AI agents at work and learning ML from the ground up.\n\n\n\n\n\n\n\n\n\nFrom 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents\n\n\n\nai-agents\n\ncontext-engineering\n\n\n\n\nWhat 12 Factor Agents and the Research-Plan-Implement reversal taught me about building with AI coding agents.\n\n\n\n\n\n\nMar 29, 2026\n\n\n\n\n\n\n\nBeyond Text Bubbles: 6 UI Patterns That Make AI Chatbots Feel Like Part of Your Product\n\n\n\nai-agents\n\nlanggraph\n\nui\n\n\n\n\nPage awareness, guided flows, confirmations, suggestion chips, tool call cards and generative UI, built into a demo with LangGraph and Next.js.\n\n\n\n\n\n\nMar 19, 2026\n\n\n\n\n\nNo matching items"
   },
   {
     "objectID": "posts/beyond-text-bubbles/index.html",
@@ -77,6 +77,13 @@
     "text": "Where to Start\nIf your chatbot today is just text bubbles, you don’t need to build all six patterns at once. Here’s the order I’d recommend:\n\nPage awareness — easiest to add, biggest context gain. Just start sending route and page data with every message. Your agent gets dramatically smarter overnight.\nHuman-in-the-loop confirmation — highest trust gain. Users will actually let the agent do things if they feel in control.\nSuggestion chips — small lift, noticeable UX improvement. Cuts down on typing and makes the conversation feel guided.\nTool call visualization — makes the agent feel transparent instead of like a black box.\nGuided multi-step flows — worth it when you have a clear multi-step workflow in your product (onboarding, setup wizards, etc.).\nGenerative UI — the flashiest, but also the most effort. Save it for when you really want to wow.\n\nThe source code for everything I showed here is on GitHub. If you build something cool with these patterns, I’d love to see it — reach out on LinkedIn.\n\nOriginally published on Substack. Yes, AI helped write this too."
   },
   {
+    "objectID": "about.html",
+    "href": "about.html",
+    "title": "About",
+    "section": "",
+    "text": "I’m Xifeng Jin, a senior software engineer at Archera, where I build AI agents that actually ship — not demos.\nThis blog is my public notebook. I write up what I learn as I go:\n\nEngineering: patterns, tools and lessons from building production software.\nMachine learning: I’m a beginner here, so expect learning notes rather than expert takes — the concepts, the experiments, and the mistakes along the way.\n\nIf something here helps you, or you spot an error, reach out on LinkedIn."
+  },
+  {
     "objectID": "posts/12-factor-agents-no-more-slop/index.html",
     "href": "posts/12-factor-agents-no-more-slop/index.html",
     "title": "From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents",
@@ -110,12 +117,5 @@
     "title": "From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents",
     "section": "Resources",
     "text": "Resources\n\nEverything We Got Wrong About Research-Plan-Implement, Dexter Horthy (March 24, 2026, Coding Agents Conference)\n12 Factor Agents, Dex Horthy (April 2025)\nAdvanced Context Engineering for Coding Agents, The original RPI blog post (August 2025)\nSkill Issue: Harness Engineering for Coding Agents, Kyle, HumanLayer (March 2026)\nEffective Context Engineering for AI Agents, Anthropic\nHumanLayer\n12 Factor App, The original inspiration\n\n\nOriginally published on Substack. Written with the help of AI."
-  },
-  {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Xifeng’s Engineering Notes",
-    "section": "",
-    "text": "Learning notes on software engineering and machine learning, from building AI agents at work and learning ML from the ground up.\n\n\n\n\n\n\n\n\n\nFrom 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents\n\n\n\nai-agents\n\ncontext-engineering\n\n\n\nWhat 12 Factor Agents and the Research-Plan-Implement reversal taught me about building with AI coding agents.\n\n\n\n\n\nMar 29, 2026\n\n\n\n\n\n\n\nBeyond Text Bubbles: 6 UI Patterns That Make AI Chatbots Feel Like Part of Your Product\n\n\n\nai-agents\n\nlanggraph\n\nui\n\n\n\nPage awareness, guided flows, confirmations, suggestion chips, tool call cards and generative UI, built into a demo with LangGraph and Next.js.\n\n\n\n\n\nMar 19, 2026\n\n\n\n\n\nNo matching items"
   }
 ]
