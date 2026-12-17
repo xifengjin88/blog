@@ -3,7 +3,7 @@ project:
 
 website:
   title: "Xifeng's Engineering Notes"
-  site-url: https://studeebuddy.com
+  site-url: https://xifengjin88.github.io
   description: "Learning notes on software engineering and machine learning"
   navbar:
     left:
