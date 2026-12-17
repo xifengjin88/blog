@@ -9,8 +9,8 @@
 <link>https://xifengjin88.github.io/</link>
 <atom:link href="https://xifengjin88.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Learning notes on software engineering and machine learning</description>
-<generator>quarto-1.11.9</generator>
-<lastBuildDate>Sun, 29 Mar 2026 00:00:00 GMT</lastBuildDate>
+<generator>quarto-1.9.38</generator>
+<lastBuildDate>Sun, 29 Mar 2026 05:00:00 GMT</lastBuildDate>
 <item>
   <title>From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents</title>
   <dc:creator>Xifeng Jin</dc:creator>
@@ -162,7 +162,7 @@
   <category>ai-agents</category>
   <category>context-engineering</category>
   <guid>https://xifengjin88.github.io/posts/12-factor-agents-no-more-slop/</guid>
-  <pubDate>Sun, 29 Mar 2026 00:00:00 GMT</pubDate>
+  <pubDate>Sun, 29 Mar 2026 05:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Beyond Text Bubbles: 6 UI Patterns That Make AI Chatbots Feel Like Part of Your Product</title>
@@ -625,7 +625,7 @@ font-style: inherit;">,</span></span>
   <category>langgraph</category>
   <category>ui</category>
   <guid>https://xifengjin88.github.io/posts/beyond-text-bubbles/</guid>
-  <pubDate>Thu, 19 Mar 2026 00:00:00 GMT</pubDate>
+  <pubDate>Thu, 19 Mar 2026 05:00:00 GMT</pubDate>
   <media:content url="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-7.png" medium="image" type="image/png" height="229" width="144"/>
 </item>
 </channel>
