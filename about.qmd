@@ -1,5 +1,24 @@
 ---
 title: "About"
+about:
+  template: solana
+  links:
+    - icon: linkedin
+      text: LinkedIn
+      href: https://www.linkedin.com/in/xifengjin88/
+    - icon: github
+      text: GitHub
+      href: https://github.com/xifengjin88
+    - icon: rss
+      text: RSS
+      href: index.xml
 ---
 
-About this site
+I'm Xifeng Jin, a senior software engineer at [Archera](https://www.archera.ai), where I build AI agents that actually ship — not demos.
+
+This blog is my public notebook. I write up what I learn as I go:
+
+- **Engineering**: patterns, tools and lessons from building production software.
+- **Machine learning**: I'm a beginner here, so expect learning notes rather than expert takes — the concepts, the experiments, and the mistakes along the way.
+
+If something here helps you, or you spot an error, reach out on LinkedIn.

@@ -5,10 +5,11 @@ listing:
   sort: "date desc"
   type: default
   categories: true
+  fields: [date, title, description, categories]
+  date-format: medium
+  feed: true
 ---
 
-This is a Quarto website.
-
-To learn more about Quarto websites visit <https://quarto.org/docs/websites>.
+Learning notes on software engineering and machine learning, from building AI agents at work and learning ML from the ground up.
 
 
