@@ -6,15 +6,15 @@
       version="2.0">
 <channel>
 <title>Xifeng&#39;s Engineering Notes</title>
-<link>https://studeebuddy.com/</link>
-<atom:link href="https://studeebuddy.com/index.xml" rel="self" type="application/rss+xml"/>
+<link>https://xifengjin88.github.io/</link>
+<atom:link href="https://xifengjin88.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Learning notes on software engineering and machine learning</description>
-<generator>quarto-1.9.38</generator>
-<lastBuildDate>Sun, 29 Mar 2026 05:00:00 GMT</lastBuildDate>
+<generator>quarto-1.11.9</generator>
+<lastBuildDate>Sun, 29 Mar 2026 00:00:00 GMT</lastBuildDate>
 <item>
   <title>From 12 Factor Agents to No More Slop: What I Learned About Building With AI Coding Agents</title>
   <dc:creator>Xifeng Jin</dc:creator>
-  <link>https://studeebuddy.com/posts/12-factor-agents-no-more-slop/</link>
+  <link>https://xifengjin88.github.io/posts/12-factor-agents-no-more-slop/</link>
   <description><![CDATA[ 
 
 
@@ -161,13 +161,13 @@
  ]]></description>
   <category>ai-agents</category>
   <category>context-engineering</category>
-  <guid>https://studeebuddy.com/posts/12-factor-agents-no-more-slop/</guid>
-  <pubDate>Sun, 29 Mar 2026 05:00:00 GMT</pubDate>
+  <guid>https://xifengjin88.github.io/posts/12-factor-agents-no-more-slop/</guid>
+  <pubDate>Sun, 29 Mar 2026 00:00:00 GMT</pubDate>
 </item>
 <item>
   <title>Beyond Text Bubbles: 6 UI Patterns That Make AI Chatbots Feel Like Part of Your Product</title>
   <dc:creator>Xifeng Jin</dc:creator>
-  <link>https://studeebuddy.com/posts/beyond-text-bubbles/</link>
+  <link>https://xifengjin88.github.io/posts/beyond-text-bubbles/</link>
   <description><![CDATA[ 
 
 
@@ -191,7 +191,7 @@
 <p><strong><a href="https://www.loom.com/share/f3733823f38d4cb1a791e8289dd13ce4">Demo</a></strong></p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-1.gif" class="img-fluid figure-img"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-1.gif" class="img-fluid figure-img"></p>
 <figcaption>Demo of the Course Builder assistant</figcaption>
 </figure>
 </div>
@@ -380,7 +380,7 @@ font-style: inherit;">}</span></span></code></pre></div></div>
 <p>Users can also click on a completed step to revisit it — the click sends a message to the agent, and it shifts focus naturally.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-2.png" class="img-fluid figure-img"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-2.png" class="img-fluid figure-img"></p>
 <figcaption>Guided setup stepper in the chat sidebar</figcaption>
 </figure>
 </div>
@@ -391,13 +391,13 @@ font-style: inherit;">}</span></span></code></pre></div></div>
 <p>That’s where LangGraph’s <code>interrupt()</code> comes in. When the agent is ready to take action — say, creating a course — it doesn’t just execute. The graph pauses execution and sends the proposed changes to the frontend. The chat renders a rich confirmation card:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-3.png" class="img-fluid figure-img" width="372"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-3.png" class="img-fluid figure-img" width="372"></p>
 <figcaption>Confirmation card showing the course the agent is about to create</figcaption>
 </figure>
 </div>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-4.png" class="img-fluid figure-img" width="380"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-4.png" class="img-fluid figure-img" width="380"></p>
 <figcaption>Confirmation card with editable values</figcaption>
 </figure>
 </div>
@@ -411,7 +411,7 @@ font-style: inherit;">}</span></span></code></pre></div></div>
 <p>The trick is the <strong>structured output pattern</strong>: the tool doesn’t actually do anything on the backend. It’s just a vehicle for passing typed data to the frontend. The agent calls it like any other tool, the frontend extracts the options from the tool call arguments, and renders them as clickable quick-reply buttons:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-5.png" class="img-fluid figure-img" width="397"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-5.png" class="img-fluid figure-img" width="397"></p>
 <figcaption>Suggestion chips under the assistant’s question</figcaption>
 </figure>
 </div>
@@ -429,7 +429,7 @@ font-style: inherit;">}</span></span></code></pre></div></div>
 </ul>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-6.png" class="img-fluid figure-img" width="409"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-6.png" class="img-fluid figure-img" width="409"></p>
 <figcaption>Tool call status cards in the chat</figcaption>
 </figure>
 </div>
@@ -584,7 +584,7 @@ font-style: inherit;">,</span></span>
 <p>The frontend doesn’t know ahead of time what the preview will look like — the agent decides the structure based on the actual course data. The UI is generated, not templated.</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-7.png" class="img-fluid figure-img" width="484"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-7.png" class="img-fluid figure-img" width="484"></p>
 <figcaption>Generated course preview card in the chat</figcaption>
 </figure>
 </div>
@@ -595,7 +595,7 @@ font-style: inherit;">,</span></span>
 <p>Here’s how everything fits together:</p>
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
-<p><img src="https://studeebuddy.com/posts/beyond-text-bubbles/image-8.png" class="img-fluid figure-img" width="628"></p>
+<p><img src="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-8.png" class="img-fluid figure-img" width="628"></p>
 <figcaption>Architecture: Next.js frontend, LangGraph agent and course API</figcaption>
 </figure>
 </div>
@@ -624,9 +624,9 @@ font-style: inherit;">,</span></span>
   <category>ai-agents</category>
   <category>langgraph</category>
   <category>ui</category>
-  <guid>https://studeebuddy.com/posts/beyond-text-bubbles/</guid>
-  <pubDate>Thu, 19 Mar 2026 05:00:00 GMT</pubDate>
-  <media:content url="https://studeebuddy.com/posts/beyond-text-bubbles/image-7.png" medium="image" type="image/png" height="229" width="144"/>
+  <guid>https://xifengjin88.github.io/posts/beyond-text-bubbles/</guid>
+  <pubDate>Thu, 19 Mar 2026 00:00:00 GMT</pubDate>
+  <media:content url="https://xifengjin88.github.io/posts/beyond-text-bubbles/image-7.png" medium="image" type="image/png" height="229" width="144"/>
 </item>
 </channel>
 </rss>
